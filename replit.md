@@ -19,11 +19,26 @@ This application provides separate interfaces for customers and internal teams:
 - **Purpose**: Team analytics view for analyzing customer feedback
 - **Features**:
   - Real-time stats (total feedback, products reviewed, average rating)
-  - Product performance grid with top/bottom performer badges
+  - Product performance grid with top/bottom performer badges (clickable for drill-down)
   - Complete feedback list with sentiment analysis
   - Sentiment tagging (Positive/Neutral/Negative)
+  - **Filtering**: Product, rating range (5, 4+, 3+, 2+, 1+), sentiment, date range (All Time, Last 24h/7d/30d/90d)
+  - **Sorting**: Newest/Oldest, Highest/Lowest Rating, Product A-Z/Z-A
+  - **Data Export**: Download as CSV or JSON with all fields
+  - **Edit/Delete**: Inline edit and delete buttons with modal and confirmation dialogs
+  - Timestamp display with relative time and hover tooltips
   - Admin controls (seed demo data, clear all data)
   - Auto-refresh every 5 seconds
+  - Dark/light theme toggle
+
+### Product Detail Page (/dashboard/product/:productName)
+- **Purpose**: Detailed analytics for a specific product
+- **Features**:
+  - Product statistics (average rating, total reviews, sentiment breakdown)
+  - Visual sentiment analysis with progress bars (Positive/Neutral/Negative)
+  - Rating distribution chart (5/4/3/2/1 star breakdown)
+  - Complete feedback list for the product
+  - Back to dashboard navigation
   - Dark/light theme toggle
 
 ## Technology Stack
@@ -77,6 +92,8 @@ Automatic keyword-based sentiment tagging:
 
 - `GET /api/feedback` - Fetch all feedback (sorted by timestamp)
 - `POST /api/feedback` - Create new feedback (auto-generates sentiment)
+- `PATCH /api/feedback/:id` - Update existing feedback (re-analyzes sentiment if comment changes)
+- `DELETE /api/feedback/:id` - Delete specific feedback by ID
 - `POST /api/feedback/seed` - Seed 5 demo feedback entries
 - `DELETE /api/feedback` - Clear all feedback data
 
@@ -104,8 +121,17 @@ ProductSummary {
 
 - `/` - Public feedback submission page
 - `/dashboard` - Internal team analytics dashboard
+- `/dashboard/product/:productName` - Product-specific analytics and feedback
 
 ## Recent Changes
+
+### Advanced Dashboard Features (October 23, 2025)
+- **Database Migration**: Migrated from MemStorage to PostgreSQL (Neon) for persistent data storage with Drizzle ORM
+- **Timestamp Display**: Relative time formatting ("2 hours ago") with keyboard-accessible tooltips showing absolute dates
+- **Data Export**: CSV and JSON export functionality with proper quote escaping and URL cleanup
+- **Filtering & Sorting**: Comprehensive filters (product, rating range 5/4+/3+/2+/1+, sentiment, date ranges) and six-way sorting (newest/oldest, highest/lowest rating, product A-Z/Z-A) with memoized performance
+- **Edit & Delete**: Full CRUD operations with edit modal, delete confirmation, automatic sentiment re-analysis, and toast notifications
+- **Product Drill-Down**: Detailed product page showing stats, sentiment breakdown, rating distribution, and all feedback for a specific product
 
 ### Two-Frontend Architecture (October 23, 2025)
 - Split application into customer-facing and internal views
@@ -113,13 +139,6 @@ ProductSummary {
 - Internal dashboard provides comprehensive analytics
 - Both pages share backend API and design system
 - Auto-refresh on dashboard for real-time team monitoring
-
-### Architecture Refactoring
-- Implemented proper fullstack_js patterns
-- Backend handles all business logic (sentiment analysis, performance calculation)
-- Frontend uses TanStack Query for data fetching
-- Zod schema validation on both client and server
-- Shadcn Form with React Hook Form for validated submissions
 
 ## User Preferences
 

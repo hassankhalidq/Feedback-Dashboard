@@ -62,10 +62,7 @@ export function FeedbackList({ feedbacks }: FeedbackListProps) {
 
   const updateMutation = useMutation({
     mutationFn: async ({ id, data }: { id: string; data: UpdateFeedback }) => {
-      return await apiRequest(`/api/feedback/${id}`, {
-        method: "PATCH",
-        body: data,
-      });
+      return await apiRequest("PATCH", `/api/feedback/${id}`, data);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/feedback"] });
@@ -86,9 +83,7 @@ export function FeedbackList({ feedbacks }: FeedbackListProps) {
 
   const deleteMutation = useMutation({
     mutationFn: async (id: string) => {
-      return await apiRequest(`/api/feedback/${id}`, {
-        method: "DELETE",
-      });
+      return await apiRequest("DELETE", `/api/feedback/${id}`);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/feedback"] });
