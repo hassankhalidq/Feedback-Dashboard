@@ -1,7 +1,14 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -10,13 +17,18 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { ProductSummaryCard } from "@/components/ProductSummaryCard";
 import { FeedbackList } from "@/components/FeedbackList";
-import { BarChart3, Download, Trash2, Moon, Sun, ArrowLeft, FileDown, FileJson } from "lucide-react";
+import { BarChart3, Download, Trash2, Moon, Sun, ArrowLeft, FileDown, FileJson, Filter, ArrowUpDown } from "lucide-react";
 import { queryClient, apiRequest } from "@/lib/queryClient";
 import { format } from "date-fns";
 import type { Feedback, ProductSummary } from "@shared/schema";
 
 export default function InternalDashboard() {
   const [isDark, setIsDark] = useState(false);
+  const [filterProduct, setFilterProduct] = useState<string>("all");
+  const [filterRating, setFilterRating] = useState<string>("all");
+  const [filterSentiment, setFilterSentiment] = useState<string>("all");
+  const [filterDateRange, setFilterDateRange] = useState<string>("all");
+  const [sortBy, setSortBy] = useState<string>("newest");
 
   useEffect(() => {
     const savedTheme = localStorage.getItem("theme");
@@ -156,7 +168,90 @@ export default function InternalDashboard() {
     URL.revokeObjectURL(url);
   };
 
+  // Get unique products for filter dropdown
+  const uniqueProducts = useMemo(() => {
+    const products = new Set(feedbacks.map(f => f.product));
+    return Array.from(products).sort();
+  }, [feedbacks]);
+
+  // Apply filters and sorting
+  const filteredAndSortedFeedbacks = useMemo(() => {
+    let filtered = [...feedbacks];
+
+    // Apply product filter
+    if (filterProduct !== "all") {
+      filtered = filtered.filter(f => f.product === filterProduct);
+    }
+
+    // Apply rating filter (range-based)
+    if (filterRating !== "all") {
+      const minRating = parseInt(filterRating);
+      filtered = filtered.filter(f => f.rating >= minRating);
+    }
+
+    // Apply sentiment filter
+    if (filterSentiment !== "all") {
+      filtered = filtered.filter(f => f.sentiment === filterSentiment);
+    }
+
+    // Apply date range filter
+    if (filterDateRange !== "all") {
+      const now = Date.now();
+      let cutoffTime = 0;
+      
+      switch (filterDateRange) {
+        case "24h":
+          cutoffTime = now - (24 * 60 * 60 * 1000);
+          break;
+        case "7d":
+          cutoffTime = now - (7 * 24 * 60 * 60 * 1000);
+          break;
+        case "30d":
+          cutoffTime = now - (30 * 24 * 60 * 60 * 1000);
+          break;
+        case "90d":
+          cutoffTime = now - (90 * 24 * 60 * 60 * 1000);
+          break;
+      }
+      
+      filtered = filtered.filter(f => f.timestamp >= cutoffTime);
+    }
+
+    // Apply sorting
+    switch (sortBy) {
+      case "newest":
+        filtered.sort((a, b) => b.timestamp - a.timestamp);
+        break;
+      case "oldest":
+        filtered.sort((a, b) => a.timestamp - b.timestamp);
+        break;
+      case "highest-rating":
+        filtered.sort((a, b) => b.rating - a.rating || b.timestamp - a.timestamp);
+        break;
+      case "lowest-rating":
+        filtered.sort((a, b) => a.rating - b.rating || b.timestamp - a.timestamp);
+        break;
+      case "product-az":
+        filtered.sort((a, b) => a.product.localeCompare(b.product) || b.timestamp - a.timestamp);
+        break;
+      case "product-za":
+        filtered.sort((a, b) => b.product.localeCompare(a.product) || b.timestamp - a.timestamp);
+        break;
+    }
+
+    return filtered;
+  }, [feedbacks, filterProduct, filterRating, filterSentiment, filterDateRange, sortBy]);
+
   const productSummaries = calculateProductSummaries();
+
+  const hasActiveFilters = filterProduct !== "all" || filterRating !== "all" || filterSentiment !== "all" || filterDateRange !== "all";
+
+  const clearFilters = () => {
+    setFilterProduct("all");
+    setFilterRating("all");
+    setFilterSentiment("all");
+    setFilterDateRange("all");
+  };
 
   if (isLoading) {
     return (
@@ -294,7 +389,119 @@ export default function InternalDashboard() {
           </div>
 
           <div>
-            <FeedbackList feedbacks={feedbacks} />
+            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-4">
+              <div className="flex items-center gap-2">
+                <Filter className="w-5 h-5 text-primary" />
+                <h2 className="text-xl font-semibold text-foreground">All Feedback</h2>
+                {hasActiveFilters && (
+                  <Button 
+                    variant="ghost" 
+                    size="sm" 
+                    onClick={clearFilters}
+                    className="text-xs"
+                    data-testid="button-clear-filters"
+                  >
+                    Clear Filters
+                  </Button>
+                )}
+              </div>
+              
+              <div className="flex flex-wrap items-center gap-2">
+                <div className="flex items-center gap-2">
+                  <label className="text-sm text-muted-foreground whitespace-nowrap">Product:</label>
+                  <Select value={filterProduct} onValueChange={setFilterProduct}>
+                    <SelectTrigger className="w-[150px]" data-testid="select-filter-product">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="all">All Products</SelectItem>
+                      {uniqueProducts.map(product => (
+                        <SelectItem key={product} value={product}>{product}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                <div className="flex items-center gap-2">
+                  <label className="text-sm text-muted-foreground whitespace-nowrap">Rating:</label>
+                  <Select value={filterRating} onValueChange={setFilterRating}>
+                    <SelectTrigger className="w-[120px]" data-testid="select-filter-rating">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="all">All Ratings</SelectItem>
+                      <SelectItem value="5">5 Stars</SelectItem>
+                      <SelectItem value="4">4+ Stars</SelectItem>
+                      <SelectItem value="3">3+ Stars</SelectItem>
+                      <SelectItem value="2">2+ Stars</SelectItem>
+                      <SelectItem value="1">1+ Stars</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                <div className="flex items-center gap-2">
+                  <label className="text-sm text-muted-foreground whitespace-nowrap">Date:</label>
+                  <Select value={filterDateRange} onValueChange={setFilterDateRange}>
+                    <SelectTrigger className="w-[130px]" data-testid="select-filter-date">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="all">All Time</SelectItem>
+                      <SelectItem value="24h">Last 24 Hours</SelectItem>
+                      <SelectItem value="7d">Last 7 Days</SelectItem>
+                      <SelectItem value="30d">Last 30 Days</SelectItem>
+                      <SelectItem value="90d">Last 90 Days</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                <div className="flex items-center gap-2">
+                  <label className="text-sm text-muted-foreground whitespace-nowrap">Sentiment:</label>
+                  <Select value={filterSentiment} onValueChange={setFilterSentiment}>
+                    <SelectTrigger className="w-[130px]" data-testid="select-filter-sentiment">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="all">All Sentiments</SelectItem>
+                      <SelectItem value="Positive">Positive</SelectItem>
+                      <SelectItem value="Neutral">Neutral</SelectItem>
+                      <SelectItem value="Negative">Negative</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                <div className="flex items-center gap-2">
+                  <ArrowUpDown className="w-4 h-4 text-muted-foreground" />
+                  <Select value={sortBy} onValueChange={setSortBy}>
+                    <SelectTrigger className="w-[160px]" data-testid="select-sort-by">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="newest">Newest First</SelectItem>
+                      <SelectItem value="oldest">Oldest First</SelectItem>
+                      <SelectItem value="highest-rating">Highest Rating</SelectItem>
+                      <SelectItem value="lowest-rating">Lowest Rating</SelectItem>
+                      <SelectItem value="product-az">Product A-Z</SelectItem>
+                      <SelectItem value="product-za">Product Z-A</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
+            </div>
+
+            {filteredAndSortedFeedbacks.length === 0 && feedbacks.length > 0 ? (
+              <div className="bg-card border border-card-border rounded-xl p-12 text-center">
+                <Filter className="w-12 h-12 text-muted mx-auto mb-3" />
+                <p className="text-muted-foreground mb-4" data-testid="text-no-filtered-results">
+                  No feedback matches your filters.
+                </p>
+                <Button variant="outline" onClick={clearFilters}>
+                  Clear All Filters
+                </Button>
+              </div>
+            ) : (
+              <FeedbackList feedbacks={filteredAndSortedFeedbacks} />
+            )}
           </div>
         </div>
       </div>
