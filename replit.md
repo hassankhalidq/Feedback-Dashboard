@@ -10,7 +10,8 @@ This application provides separate interfaces for customers and internal teams:
 - **Purpose**: Customer-facing page for submitting product ratings and feedback
 - **Features**:
   - Clean, welcoming interface with feedback form
-  - Product name, 1-5 star rating, and comment fields
+  - **Product dropdown with image thumbnails** (5 predefined products)
+  - 1-5 star rating and comment fields
   - Success message animation after submission
   - Dark/light theme toggle
   - Link to internal dashboard
@@ -19,7 +20,9 @@ This application provides separate interfaces for customers and internal teams:
 - **Purpose**: Team analytics view for analyzing customer feedback
 - **Features**:
   - Real-time stats (total feedback, products reviewed, average rating)
+  - **Best Selling Item of the Month**: Displays current month's top product with expandable history showing past winners with gold 🥇 badges and current month contender with silver 🥈 badge
   - Product performance grid with top/bottom performer badges (clickable for drill-down)
+  - **Product images** displayed in performance cards, feedback list, and all dashboard views
   - Complete feedback list with sentiment analysis
   - Sentiment tagging (Positive/Neutral/Negative)
   - **Filtering**: Product, rating range (5, 4+, 3+, 2+, 1+), sentiment, date range (All Time, Last 24h/7d/30d/90d)
@@ -34,10 +37,11 @@ This application provides separate interfaces for customers and internal teams:
 ### Product Detail Page (/dashboard/product/:productName)
 - **Purpose**: Detailed analytics for a specific product
 - **Features**:
+  - **Large product image** displayed in page header
   - Product statistics (average rating, total reviews, sentiment breakdown)
   - Visual sentiment analysis with progress bars (Positive/Neutral/Negative)
   - Rating distribution chart (5/4/3/2/1 star breakdown)
-  - Complete feedback list for the product
+  - Complete feedback list for the product with images
   - Back to dashboard navigation
   - Dark/light theme toggle
 
@@ -52,7 +56,7 @@ This application provides separate interfaces for customers and internal teams:
 
 ### Backend
 - **Express** server
-- **MemStorage** in-memory database
+- **PostgreSQL** (Neon) with **Drizzle ORM** for persistent data storage
 - **REST API** endpoints
 - **Zod** schema validation
 
@@ -83,7 +87,7 @@ Automatic keyword-based sentiment tagging:
 - Displays total review count per product
 
 ### Data Persistence
-- In-memory storage via MemStorage
+- PostgreSQL database via Drizzle ORM
 - Demo data seeding capability
 - Clear all data functionality
 - Real-time updates with auto-refresh
@@ -107,6 +111,7 @@ Feedback {
   comment: string
   sentiment: "Positive" | "Neutral" | "Negative"
   timestamp: number
+  image?: string (product image path)
 }
 
 ProductSummary {
@@ -114,7 +119,15 @@ ProductSummary {
   averageRating: number
   totalReviews: number
   performance?: "top" | "bottom"
+  image?: string
 }
+
+Products (5 predefined):
+- Face Cream
+- Hair Serum
+- Body Lotion
+- Vitamin C Serum
+- Face Wash
 ```
 
 ## Routes
@@ -124,6 +137,17 @@ ProductSummary {
 - `/dashboard/product/:productName` - Product-specific analytics and feedback
 
 ## Recent Changes
+
+### Product Images & Best Selling Month (October 23, 2025)
+- **Product Dropdown with Images**: Replaced text input with dropdown showing 5 predefined products with image thumbnails on public feedback form
+- **Product Images Throughout Dashboard**: Added product images to performance cards, feedback list, and product detail page for visual consistency
+- **Best Selling Item of the Month**: New component calculates and displays product with most feedback in current month
+  - Expandable history shows all past months' winners
+  - Current month displays silver 🥈 "Contender" badge
+  - Past completed months display gold 🥇 "Winner" badge
+  - Tie situations handled deterministically by alphabetical product name sort
+- **Database Schema Update**: Added nullable `image` field to feedback table for backward compatibility
+- **Stock Images**: Downloaded high-quality stock images for all 5 products, stored in attached_assets/stock_images/
 
 ### Advanced Dashboard Features (October 23, 2025)
 - **Database Migration**: Migrated from MemStorage to PostgreSQL (Neon) for persistent data storage with Drizzle ORM
