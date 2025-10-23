@@ -2,7 +2,6 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import {
   Form,
@@ -20,7 +19,21 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { MessageSquarePlus } from "lucide-react";
-import { insertFeedbackSchema, type InsertFeedback } from "@shared/schema";
+import { insertFeedbackSchema, type InsertFeedback, PRODUCT_LIST } from "@shared/schema";
+
+import faceCreamImg from "@assets/stock_images/face_cream_skincare__5741e257.jpg";
+import hairSerumImg from "@assets/stock_images/hair_serum_product_b_9466ebbb.jpg";
+import bodyLotionImg from "@assets/stock_images/body_lotion_product__155c5f56.jpg";
+import vitaminCImg from "@assets/stock_images/vitamin_c_serum_cosm_e8a2cd76.jpg";
+import faceWashImg from "@assets/stock_images/face_wash_cleanser_p_4d88b092.jpg";
+
+const productImages: Record<string, string> = {
+  "stock_images/face_cream_skincare__5741e257.jpg": faceCreamImg,
+  "stock_images/hair_serum_product_b_9466ebbb.jpg": hairSerumImg,
+  "stock_images/body_lotion_product__155c5f56.jpg": bodyLotionImg,
+  "stock_images/vitamin_c_serum_cosm_e8a2cd76.jpg": vitaminCImg,
+  "stock_images/face_wash_cleanser_p_4d88b092.jpg": faceWashImg,
+};
 
 interface FeedbackFormProps {
   onSubmit: (feedback: InsertFeedback) => void;
@@ -33,12 +46,26 @@ export function FeedbackForm({ onSubmit }: FeedbackFormProps) {
       product: "",
       rating: 3,
       comment: "",
+      image: undefined,
     },
   });
 
   const handleSubmit = (data: InsertFeedback) => {
     onSubmit(data);
-    form.reset();
+    form.reset({
+      product: "",
+      rating: 3,
+      comment: "",
+      image: undefined,
+    });
+  };
+
+  const handleProductChange = (productName: string) => {
+    const product = PRODUCT_LIST.find(p => p.name === productName);
+    form.setValue("product", productName);
+    if (product) {
+      form.setValue("image", product.image);
+    }
   };
 
   return (
@@ -58,15 +85,47 @@ export function FeedbackForm({ onSubmit }: FeedbackFormProps) {
               render={({ field }) => (
                 <FormItem>
                   <FormLabel className="text-sm font-semibold text-muted-foreground">
-                    Product Name
+                    Select Product
                   </FormLabel>
-                  <FormControl>
-                    <Input
-                      placeholder="e.g., Face Cream"
-                      {...field}
-                      data-testid="input-product-name"
-                    />
-                  </FormControl>
+                  <Select
+                    onValueChange={handleProductChange}
+                    value={field.value}
+                  >
+                    <FormControl>
+                      <SelectTrigger data-testid="select-product" className="h-auto min-h-9">
+                        <SelectValue placeholder="Choose a product">
+                          {field.value && (
+                            <div className="flex items-center gap-3 py-1">
+                              <img
+                                src={productImages[PRODUCT_LIST.find(p => p.name === field.value)?.image || ""]}
+                                alt={field.value}
+                                className="w-10 h-10 rounded-md object-cover"
+                              />
+                              <span>{field.value}</span>
+                            </div>
+                          )}
+                        </SelectValue>
+                      </SelectTrigger>
+                    </FormControl>
+                    <SelectContent>
+                      {PRODUCT_LIST.map((product) => (
+                        <SelectItem
+                          key={product.name}
+                          value={product.name}
+                          data-testid={`option-product-${product.name.toLowerCase().replace(/\s+/g, '-')}`}
+                        >
+                          <div className="flex items-center gap-3 py-1">
+                            <img
+                              src={productImages[product.image]}
+                              alt={product.name}
+                              className="w-10 h-10 rounded-md object-cover"
+                            />
+                            <span>{product.name}</span>
+                          </div>
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
                   <FormMessage data-testid="error-product" />
                 </FormItem>
               )}
