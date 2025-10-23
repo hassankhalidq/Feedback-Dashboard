@@ -1,16 +1,133 @@
+import { useState } from "react";
+import { useMutation } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { RatingStars } from "./RatingStars";
 import { SentimentBadge } from "./SentimentBadge";
-import { MessageSquare, Clock } from "lucide-react";
+import { MessageSquare, Clock, Pencil, Trash2 } from "lucide-react";
 import { formatDistanceToNow, format } from "date-fns";
-import type { Feedback } from "@shared/schema";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { updateFeedbackSchema } from "@shared/schema";
+import { queryClient, apiRequest } from "@/lib/queryClient";
+import { useToast } from "@/hooks/use-toast";
+import type { Feedback, UpdateFeedback } from "@shared/schema";
+import { z } from "zod";
 
 interface FeedbackListProps {
   feedbacks: Feedback[];
 }
 
 export function FeedbackList({ feedbacks }: FeedbackListProps) {
+  const [editingFeedback, setEditingFeedback] = useState<Feedback | null>(null);
+  const [deletingFeedback, setDeletingFeedback] = useState<Feedback | null>(null);
+  const { toast } = useToast();
+
+  const form = useForm<UpdateFeedback>({
+    resolver: zodResolver(updateFeedbackSchema),
+    defaultValues: {
+      product: "",
+      rating: 5,
+      comment: "",
+    },
+  });
+
+  const updateMutation = useMutation({
+    mutationFn: async ({ id, data }: { id: string; data: UpdateFeedback }) => {
+      return await apiRequest(`/api/feedback/${id}`, {
+        method: "PATCH",
+        body: data,
+      });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/feedback"] });
+      setEditingFeedback(null);
+      toast({
+        title: "Feedback updated",
+        description: "Your feedback has been successfully updated.",
+      });
+    },
+    onError: () => {
+      toast({
+        title: "Update failed",
+        description: "Failed to update feedback. Please try again.",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const deleteMutation = useMutation({
+    mutationFn: async (id: string) => {
+      return await apiRequest(`/api/feedback/${id}`, {
+        method: "DELETE",
+      });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/feedback"] });
+      setDeletingFeedback(null);
+      toast({
+        title: "Feedback deleted",
+        description: "The feedback has been successfully deleted.",
+      });
+    },
+    onError: () => {
+      toast({
+        title: "Delete failed",
+        description: "Failed to delete feedback. Please try again.",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const handleEdit = (feedback: Feedback) => {
+    setEditingFeedback(feedback);
+    form.reset({
+      product: feedback.product,
+      rating: feedback.rating,
+      comment: feedback.comment,
+    });
+  };
+
+  const handleUpdateSubmit = (data: UpdateFeedback) => {
+    if (editingFeedback) {
+      updateMutation.mutate({ id: editingFeedback.id, data });
+    }
+  };
+
+  const handleDelete = () => {
+    if (deletingFeedback) {
+      deleteMutation.mutate(deletingFeedback.id);
+    }
+  };
+
   if (feedbacks.length === 0) {
     return (
       <Card className="border-card-border">
@@ -64,6 +181,25 @@ export function FeedbackList({ feedbacks }: FeedbackListProps) {
 
                 <div className="flex items-center gap-2 flex-shrink-0 self-start sm:self-center">
                   <SentimentBadge sentiment={feedback.sentiment} />
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    onClick={() => handleEdit(feedback)}
+                    data-testid={`button-edit-${feedback.id}`}
+                    aria-label="Edit feedback"
+                  >
+                    <Pencil className="w-4 h-4" />
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    onClick={() => setDeletingFeedback(feedback)}
+                    className="text-destructive hover:text-destructive"
+                    data-testid={`button-delete-${feedback.id}`}
+                    aria-label="Delete feedback"
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </Button>
                 </div>
               </div>
 
@@ -89,6 +225,127 @@ export function FeedbackList({ feedbacks }: FeedbackListProps) {
           ))}
         </div>
       </CardContent>
+
+      <Dialog open={!!editingFeedback} onOpenChange={(open) => !open && setEditingFeedback(null)}>
+        <DialogContent data-testid="dialog-edit-feedback">
+          <DialogHeader>
+            <DialogTitle>Edit Feedback</DialogTitle>
+            <DialogDescription>
+              Update your feedback for {editingFeedback?.product}
+            </DialogDescription>
+          </DialogHeader>
+
+          <Form {...form}>
+            <form onSubmit={form.handleSubmit(handleUpdateSubmit)} className="space-y-4">
+              <FormField
+                control={form.control}
+                name="product"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Product Name</FormLabel>
+                    <FormControl>
+                      <Input
+                        placeholder="Enter product name"
+                        data-testid="input-edit-product"
+                        {...field}
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="rating"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Rating</FormLabel>
+                    <Select
+                      value={field.value?.toString()}
+                      onValueChange={(value) => field.onChange(parseInt(value))}
+                    >
+                      <FormControl>
+                        <SelectTrigger data-testid="select-edit-rating">
+                          <SelectValue />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        <SelectItem value="1">1 Star</SelectItem>
+                        <SelectItem value="2">2 Stars</SelectItem>
+                        <SelectItem value="3">3 Stars</SelectItem>
+                        <SelectItem value="4">4 Stars</SelectItem>
+                        <SelectItem value="5">5 Stars</SelectItem>
+                      </SelectContent>
+                    </Select>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="comment"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Comment</FormLabel>
+                    <FormControl>
+                      <Textarea
+                        placeholder="Share your thoughts..."
+                        className="min-h-[100px]"
+                        data-testid="textarea-edit-comment"
+                        {...field}
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <div className="flex justify-end gap-2">
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => setEditingFeedback(null)}
+                  data-testid="button-cancel-edit"
+                >
+                  Cancel
+                </Button>
+                <Button
+                  type="submit"
+                  disabled={updateMutation.isPending}
+                  data-testid="button-submit-edit"
+                >
+                  {updateMutation.isPending ? "Updating..." : "Update Feedback"}
+                </Button>
+              </div>
+            </form>
+          </Form>
+        </DialogContent>
+      </Dialog>
+
+      <AlertDialog open={!!deletingFeedback} onOpenChange={(open) => !open && setDeletingFeedback(null)}>
+        <AlertDialogContent data-testid="dialog-delete-confirm">
+          <AlertDialogHeader>
+            <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+            <AlertDialogDescription>
+              This will permanently delete the feedback for "{deletingFeedback?.product}". 
+              This action cannot be undone.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel data-testid="button-cancel-delete">Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={handleDelete}
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+              disabled={deleteMutation.isPending}
+              data-testid="button-confirm-delete"
+            >
+              {deleteMutation.isPending ? "Deleting..." : "Delete"}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </Card>
   );
 }

@@ -1,10 +1,12 @@
 import { db } from "./db";
-import { feedback, type Feedback, type InsertFeedback } from "@shared/schema";
-import { desc } from "drizzle-orm";
+import { feedback, type Feedback, type InsertFeedback, type UpdateFeedback } from "@shared/schema";
+import { desc, eq } from "drizzle-orm";
 
 export interface IStorage {
   getAllFeedback(): Promise<Feedback[]>;
   createFeedback(feedback: InsertFeedback): Promise<Feedback>;
+  updateFeedback(id: string, updates: UpdateFeedback): Promise<Feedback | null>;
+  deleteFeedback(id: string): Promise<boolean>;
   clearAllFeedback(): Promise<void>;
   seedDemoData(): Promise<Feedback[]>;
 }
@@ -24,6 +26,31 @@ export class DbStorage implements IStorage {
     
     const [created] = await db.insert(feedback).values(newFeedback).returning();
     return created;
+  }
+
+  async updateFeedback(id: string, updates: UpdateFeedback): Promise<Feedback | null> {
+    const updateData: any = { ...updates };
+    
+    if (updates.comment !== undefined) {
+      updateData.sentiment = this.analyzeSentiment(updates.comment);
+    }
+    
+    const [updated] = await db
+      .update(feedback)
+      .set(updateData)
+      .where(eq(feedback.id, id))
+      .returning();
+    
+    return updated || null;
+  }
+
+  async deleteFeedback(id: string): Promise<boolean> {
+    const result = await db
+      .delete(feedback)
+      .where(eq(feedback.id, id))
+      .returning();
+    
+    return result.length > 0;
   }
 
   async clearAllFeedback(): Promise<void> {

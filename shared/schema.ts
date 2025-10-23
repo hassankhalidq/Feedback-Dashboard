@@ -17,8 +17,11 @@ export const insertFeedbackSchema = createInsertSchema(feedback).omit({
   timestamp: true 
 });
 
+export const updateFeedbackSchema = insertFeedbackSchema.partial();
+
 export type Feedback = typeof feedback.$inferSelect;
 export type InsertFeedback = z.infer<typeof insertFeedbackSchema>;
+export type UpdateFeedback = z.infer<typeof updateFeedbackSchema>;
 
 export interface ProductSummary {
   product: string;
