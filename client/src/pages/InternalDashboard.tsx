@@ -2,10 +2,17 @@ import { useState, useEffect } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { ProductSummaryCard } from "@/components/ProductSummaryCard";
 import { FeedbackList } from "@/components/FeedbackList";
-import { BarChart3, Download, Trash2, Moon, Sun, ArrowLeft } from "lucide-react";
+import { BarChart3, Download, Trash2, Moon, Sun, ArrowLeft, FileDown, FileJson } from "lucide-react";
 import { queryClient, apiRequest } from "@/lib/queryClient";
+import { format } from "date-fns";
 import type { Feedback, ProductSummary } from "@shared/schema";
 
 export default function InternalDashboard() {
@@ -96,6 +103,59 @@ export default function InternalDashboard() {
     }
   };
 
+  const exportToCSV = () => {
+    if (feedbacks.length === 0) {
+      alert("No feedback data to export");
+      return;
+    }
+
+    const headers = ["Product", "Rating", "Comment", "Sentiment", "Timestamp", "Date"];
+    const rows = feedbacks.map((f) => [
+      f.product,
+      f.rating.toString(),
+      `"${f.comment.replace(/"/g, '""')}"`,
+      f.sentiment,
+      f.timestamp.toString(),
+      format(f.timestamp, "yyyy-MM-dd HH:mm:ss"),
+    ]);
+
+    const csv = [headers.join(","), ...rows.map((r) => r.join(","))].join("\n");
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    const link = document.createElement("a");
+    const url = URL.createObjectURL(blob);
+    link.setAttribute("href", url);
+    link.setAttribute("download", `feedback-export-${format(Date.now(), "yyyy-MM-dd")}.csv`);
+    link.style.visibility = "hidden";
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+  };
+
+  const exportToJSON = () => {
+    if (feedbacks.length === 0) {
+      alert("No feedback data to export");
+      return;
+    }
+
+    const exportData = feedbacks.map((f) => ({
+      ...f,
+      formattedDate: format(f.timestamp, "yyyy-MM-dd HH:mm:ss"),
+    }));
+
+    const json = JSON.stringify(exportData, null, 2);
+    const blob = new Blob([json], { type: "application/json;charset=utf-8;" });
+    const link = document.createElement("a");
+    const url = URL.createObjectURL(blob);
+    link.setAttribute("href", url);
+    link.setAttribute("download", `feedback-export-${format(Date.now(), "yyyy-MM-dd")}.json`);
+    link.style.visibility = "hidden";
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+  };
+
   const productSummaries = calculateProductSummaries();
 
   if (isLoading) {
@@ -138,6 +198,29 @@ export default function InternalDashboard() {
                 >
                   {isDark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
                 </Button>
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button
+                      variant="outline"
+                      className="gap-2"
+                      disabled={feedbacks.length === 0}
+                      data-testid="button-export-data"
+                    >
+                      <FileDown className="w-4 h-4" />
+                      Export Data
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end">
+                    <DropdownMenuItem onClick={exportToCSV} data-testid="menu-export-csv">
+                      <FileDown className="w-4 h-4 mr-2" />
+                      Export as CSV
+                    </DropdownMenuItem>
+                    <DropdownMenuItem onClick={exportToJSON} data-testid="menu-export-json">
+                      <FileJson className="w-4 h-4 mr-2" />
+                      Export as JSON
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
                 <Button
                   variant="outline"
                   onClick={seedDemoData}
