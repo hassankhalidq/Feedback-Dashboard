@@ -9,6 +9,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const feedbacks = await storage.getAllFeedback();
       res.json(feedbacks);
     } catch (error) {
+      console.error("GET /api/feedback error:", error);
       res.status(500).json({ error: "Failed to fetch feedback" });
     }
   });
@@ -19,6 +20,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const feedback = await storage.createFeedback(validated);
       res.status(201).json(feedback);
     } catch (error) {
+      console.error("POST /api/feedback error:", error);
       res.status(400).json({ error: "Invalid feedback data" });
     }
   });
@@ -28,6 +30,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const feedbacks = await storage.seedDemoData();
       res.json(feedbacks);
     } catch (error) {
+      console.error("POST /api/feedback/seed error:", error);
       res.status(500).json({ error: "Failed to seed data" });
     }
   });

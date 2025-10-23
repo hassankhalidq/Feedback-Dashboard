@@ -1,5 +1,6 @@
-import { type Feedback, type InsertFeedback } from "@shared/schema";
-import { randomUUID } from "crypto";
+import { db } from "./db";
+import { feedback, type Feedback, type InsertFeedback } from "@shared/schema";
+import { desc } from "drizzle-orm";
 
 export interface IStorage {
   getAllFeedback(): Promise<Feedback[]>;
@@ -8,82 +9,69 @@ export interface IStorage {
   seedDemoData(): Promise<Feedback[]>;
 }
 
-export class MemStorage implements IStorage {
-  private feedbacks: Map<string, Feedback>;
-
-  constructor() {
-    this.feedbacks = new Map();
-  }
-
+export class DbStorage implements IStorage {
   async getAllFeedback(): Promise<Feedback[]> {
-    return Array.from(this.feedbacks.values()).sort((a, b) => b.timestamp - a.timestamp);
+    return await db.select().from(feedback).orderBy(desc(feedback.timestamp));
   }
 
   async createFeedback(insertFeedback: InsertFeedback): Promise<Feedback> {
     const sentiment = this.analyzeSentiment(insertFeedback.comment);
-    const feedback: Feedback = {
+    const newFeedback = {
       ...insertFeedback,
-      id: randomUUID(),
       sentiment,
       timestamp: Date.now(),
     };
-    this.feedbacks.set(feedback.id, feedback);
-    return feedback;
+    
+    const [created] = await db.insert(feedback).values(newFeedback).returning();
+    return created;
   }
 
   async clearAllFeedback(): Promise<void> {
-    this.feedbacks.clear();
+    await db.delete(feedback);
   }
 
   async seedDemoData(): Promise<Feedback[]> {
-    this.feedbacks.clear();
+    await this.clearAllFeedback();
     
-    const demoData: Omit<Feedback, "id">[] = [
+    const demoData = [
       {
         product: "Face Cream",
         rating: 5,
         comment: "Amazing texture and results!",
-        sentiment: "Positive",
+        sentiment: "Positive" as const,
         timestamp: Date.now() - 86400000,
       },
       {
         product: "Hair Serum",
         rating: 3,
         comment: "Okay product, nothing special",
-        sentiment: "Neutral",
+        sentiment: "Neutral" as const,
         timestamp: Date.now() - 172800000,
       },
       {
         product: "Body Lotion",
         rating: 2,
         comment: "Too greasy and thick",
-        sentiment: "Negative",
+        sentiment: "Negative" as const,
         timestamp: Date.now() - 259200000,
       },
       {
         product: "Vitamin C Serum",
         rating: 4,
         comment: "Good, but pricey",
-        sentiment: "Neutral",
+        sentiment: "Neutral" as const,
         timestamp: Date.now() - 345600000,
       },
       {
         product: "Face Wash",
         rating: 5,
         comment: "Love it! Feels refreshing",
-        sentiment: "Positive",
+        sentiment: "Positive" as const,
         timestamp: Date.now() - 432000000,
       },
     ];
 
-    demoData.forEach((data) => {
-      const feedback: Feedback = {
-        ...data,
-        id: randomUUID(),
-      };
-      this.feedbacks.set(feedback.id, feedback);
-    });
-
+    await db.insert(feedback).values(demoData);
     return this.getAllFeedback();
   }
 
@@ -101,4 +89,4 @@ export class MemStorage implements IStorage {
   }
 }
 
-export const storage = new MemStorage();
+export const storage = new DbStorage();

@@ -1,17 +1,23 @@
+import { pgTable, text, integer, varchar, bigint } from "drizzle-orm/pg-core";
+import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
-export const feedbackSchema = z.object({
-  id: z.string(),
-  product: z.string().min(1, "Product name is required"),
-  rating: z.number().min(1).max(5),
-  comment: z.string().min(1, "Comment is required"),
-  sentiment: z.enum(["Positive", "Neutral", "Negative"]),
-  timestamp: z.number(),
+export const feedback = pgTable("feedback", {
+  id: varchar("id").primaryKey().$defaultFn(() => crypto.randomUUID()),
+  product: text("product").notNull(),
+  rating: integer("rating").notNull(),
+  comment: text("comment").notNull(),
+  sentiment: text("sentiment", { enum: ["Positive", "Neutral", "Negative"] }).notNull(),
+  timestamp: bigint("timestamp", { mode: "number" }).notNull(),
 });
 
-export const insertFeedbackSchema = feedbackSchema.omit({ id: true, sentiment: true, timestamp: true });
+export const insertFeedbackSchema = createInsertSchema(feedback).omit({ 
+  id: true, 
+  sentiment: true, 
+  timestamp: true 
+});
 
-export type Feedback = z.infer<typeof feedbackSchema>;
+export type Feedback = typeof feedback.$inferSelect;
 export type InsertFeedback = z.infer<typeof insertFeedbackSchema>;
 
 export interface ProductSummary {
