@@ -8,6 +8,21 @@ import { RatingStars } from "@/components/RatingStars";
 import { ArrowLeft, BarChart3, Moon, Sun, TrendingUp, MessageSquare } from "lucide-react";
 import type { Feedback } from "@shared/schema";
 
+import faceCreamImg from "@assets/stock_images/face_cream_skincare__5741e257.jpg";
+import hairSerumImg from "@assets/stock_images/hair_serum_product_b_9466ebbb.jpg";
+import bodyLotionImg from "@assets/stock_images/body_lotion_product__155c5f56.jpg";
+import vitaminCImg from "@assets/stock_images/vitamin_c_serum_cosm_e8a2cd76.jpg";
+import faceWashImg from "@assets/stock_images/face_wash_cleanser_p_4d88b092.jpg";
+import placeholderImg from "@assets/stock_images/face_cream_skincare__5741e257.jpg";
+
+const productImages: Record<string, string> = {
+  "stock_images/face_cream_skincare__5741e257.jpg": faceCreamImg,
+  "stock_images/hair_serum_product_b_9466ebbb.jpg": hairSerumImg,
+  "stock_images/body_lotion_product__155c5f56.jpg": bodyLotionImg,
+  "stock_images/vitamin_c_serum_cosm_e8a2cd76.jpg": vitaminCImg,
+  "stock_images/face_wash_cleanser_p_4d88b092.jpg": faceWashImg,
+};
+
 export default function ProductDetail() {
   const { productName } = useParams<{ productName: string }>();
   const [isDark, setIsDark] = useState(false);
@@ -143,15 +158,25 @@ export default function ProductDetail() {
           </div>
 
           <div className="mb-6">
-            <div className="flex items-center gap-3 mb-2">
-              <BarChart3 className="w-8 h-8 text-primary" />
-              <h1 className="text-3xl font-bold text-foreground" data-testid="text-product-name">
-                {decodedProductName}
-              </h1>
+            <div className="flex items-start gap-6 mb-4">
+              <img
+                src={productFeedbacks[0]?.image ? productImages[productFeedbacks[0].image] || placeholderImg : placeholderImg}
+                alt={decodedProductName}
+                className="w-32 h-32 md:w-40 md:h-40 rounded-lg object-cover shadow-lg flex-shrink-0"
+                data-testid="img-product-detail"
+              />
+              <div className="flex-1 min-w-0">
+                <div className="flex items-center gap-3 mb-2">
+                  <BarChart3 className="w-8 h-8 text-primary flex-shrink-0" />
+                  <h1 className="text-3xl font-bold text-foreground" data-testid="text-product-name">
+                    {decodedProductName}
+                  </h1>
+                </div>
+                <p className="text-sm text-muted-foreground">
+                  Detailed feedback analysis and insights
+                </p>
+              </div>
             </div>
-            <p className="text-sm text-muted-foreground">
-              Detailed feedback analysis and insights
-            </p>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
