@@ -1,177 +1,138 @@
 # Customer Feedback Dashboard
 
-## Overview
+A professional two-frontend feedback management system for D2C brands, featuring a public-facing customer submission page and an internal analytics dashboard for team insights.
 
-A single-page web application for D2C brands to collect, analyze, and visualize customer product feedback. The dashboard enables CX teams to submit product reviews, track sentiment analysis, calculate average ratings per product, and identify top and bottom performers through an intuitive interface.
+## Project Overview
 
-**Core Features:**
-- Feedback submission form with product name, rating (1-5), and comments
-- Real-time dashboard displaying product performance metrics
-- Automatic sentiment analysis (Positive/Neutral/Negative)
-- Performance categorization highlighting top 3 and bottom 3 products
-- Persistent data storage with seed and clear functionality
+This application provides separate interfaces for customers and internal teams:
+
+### Public Feedback Page (/)
+- **Purpose**: Customer-facing page for submitting product ratings and feedback
+- **Features**:
+  - Clean, welcoming interface with feedback form
+  - Product name, 1-5 star rating, and comment fields
+  - Success message animation after submission
+  - Dark/light theme toggle
+  - Link to internal dashboard
+
+### Internal Dashboard (/dashboard)
+- **Purpose**: Team analytics view for analyzing customer feedback
+- **Features**:
+  - Real-time stats (total feedback, products reviewed, average rating)
+  - Product performance grid with top/bottom performer badges
+  - Complete feedback list with sentiment analysis
+  - Sentiment tagging (Positive/Neutral/Negative)
+  - Admin controls (seed demo data, clear all data)
+  - Auto-refresh every 5 seconds
+  - Dark/light theme toggle
+
+## Technology Stack
+
+### Frontend
+- **React** with TypeScript
+- **Wouter** for routing
+- **TanStack Query** for data fetching and caching
+- **Shadcn UI** components with Tailwind CSS
+- **React Hook Form** with Zod validation
+
+### Backend
+- **Express** server
+- **MemStorage** in-memory database
+- **REST API** endpoints
+- **Zod** schema validation
+
+### Design System
+- **Color Palette**: Blue/gray theme
+  - Primary Blue: HSL(217, 91%, 60%)
+  - Background: White (light mode) / Dark gray (dark mode)
+  - Text: Gray-blue tones for hierarchy
+- **Sentiment Colors**:
+  - Positive: Green (142, 71%, 45%)
+  - Neutral: Yellow/Gold (45, 93%, 47%)
+  - Negative: Red (0, 84%, 60%)
+- **Typography**: Inter font family
+- **Spacing**: Consistent 4/6/8/12/16/24px units
+
+## Features
+
+### Sentiment Analysis
+Automatic keyword-based sentiment tagging:
+- **Positive**: Contains "love", "great", "amazing", "perfect", "awesome", "excellent", "fantastic", "wonderful"
+- **Negative**: Contains "bad", "hate", "poor", "terrible", "awful", "worst", "horrible", "disappointing"
+- **Neutral**: All other cases
+
+### Product Performance
+- Calculates average ratings per product
+- Identifies top 3 performers (green badges)
+- Identifies bottom 3 products needing improvement (red badges)
+- Displays total review count per product
+
+### Data Persistence
+- In-memory storage via MemStorage
+- Demo data seeding capability
+- Clear all data functionality
+- Real-time updates with auto-refresh
+
+## API Endpoints
+
+- `GET /api/feedback` - Fetch all feedback (sorted by timestamp)
+- `POST /api/feedback` - Create new feedback (auto-generates sentiment)
+- `POST /api/feedback/seed` - Seed 5 demo feedback entries
+- `DELETE /api/feedback` - Clear all feedback data
+
+## Data Model
+
+```typescript
+Feedback {
+  id: string
+  product: string
+  rating: number (1-5)
+  comment: string
+  sentiment: "Positive" | "Neutral" | "Negative"
+  timestamp: number
+}
+
+ProductSummary {
+  product: string
+  averageRating: number
+  totalReviews: number
+  performance?: "top" | "bottom"
+}
+```
+
+## Routes
+
+- `/` - Public feedback submission page
+- `/dashboard` - Internal team analytics dashboard
+
+## Recent Changes
+
+### Two-Frontend Architecture (October 23, 2025)
+- Split application into customer-facing and internal views
+- Public page focuses on simple, clean feedback submission
+- Internal dashboard provides comprehensive analytics
+- Both pages share backend API and design system
+- Auto-refresh on dashboard for real-time team monitoring
+
+### Architecture Refactoring
+- Implemented proper fullstack_js patterns
+- Backend handles all business logic (sentiment analysis, performance calculation)
+- Frontend uses TanStack Query for data fetching
+- Zod schema validation on both client and server
+- Shadcn Form with React Hook Form for validated submissions
 
 ## User Preferences
 
-Preferred communication style: Simple, everyday language.
+- Dark mode toggle available on both pages
+- Theme preference persists in localStorage
+- Seamless navigation between public and internal views
 
-## System Architecture
+## Development
 
-### Frontend Architecture
-
-**Framework Stack:**
-- React 18+ with TypeScript for type-safe component development
-- Vite as the build tool and development server
-- Wouter for lightweight client-side routing
-
-**UI Component System:**
-- shadcn/ui component library (New York style variant) for consistent, accessible components
-- Radix UI primitives providing unstyled, accessible component foundations
-- Tailwind CSS for utility-first styling with custom design tokens
-- Design system following "utility-focused" approach prioritizing data density and readability
-
-**State Management:**
-- TanStack Query (React Query) for server state management and caching
-- React Hook Form with Zod validation for form state and validation
-- Local component state via React hooks
-
-**Design Tokens:**
-- Custom color palette with HSL values for backgrounds, borders, and surfaces
-- Sentiment-specific colors: Green (Positive), Yellow (Neutral), Red (Negative)
-- Performance indicators: Green for top performers, Red for needs improvement
-- Typography: Inter/Roboto font stack with defined hierarchy (32px titles to 12px labels)
-
-### Backend Architecture
-
-**Server Framework:**
-- Express.js REST API serving JSON responses
-- ESM (ES Modules) throughout the codebase
-- TypeScript for type safety across client and server
-
-**API Structure:**
-- RESTful endpoints under `/api` prefix
-- `GET /api/feedback` - Retrieve all feedback entries
-- `POST /api/feedback` - Create new feedback with validation
-- `POST /api/feedback/seed` - Populate demo data
-- `DELETE /api/feedback` - Clear all feedback data
-
-**Data Layer:**
-- In-memory storage implementation (`MemStorage` class)
-- Interface-based storage abstraction (`IStorage`) allowing future database implementations
-- Sentiment analysis logic embedded in storage layer using keyword detection
-
-**Validation:**
-- Zod schemas shared between client and server (in `/shared` directory)
-- Runtime validation on API endpoints
-- Type inference from schemas for TypeScript types
-
-**Development Setup:**
-- Vite middleware integration for HMR during development
-- Custom logging middleware for API request tracking
-- Replit-specific plugins for error overlays and development banners
-
-### Data Model
-
-**Feedback Schema:**
-```typescript
-{
-  id: string (UUID)
-  product: string (required)
-  rating: number (1-5)
-  comment: string (required)
-  sentiment: "Positive" | "Neutral" | "Negative" (auto-generated)
-  timestamp: number (Unix timestamp)
-}
-```
-
-**Product Summary (Computed):**
-```typescript
-{
-  product: string
-  averageRating: number (1 decimal)
-  totalReviews: number
-  performance?: "top" | "bottom" (for top 3 / bottom 3)
-}
-```
-
-**Sentiment Analysis Rules:**
-- Positive: Comments containing "love", "great", "amazing", "perfect", "awesome"
-- Negative: Comments containing "bad", "hate", "poor", "terrible", "awful"
-- Neutral: All other comments (default)
-
-### Architectural Decisions
-
-**In-Memory vs Database Storage:**
-- **Current:** In-memory storage for simplicity and zero-configuration deployment
-- **Rationale:** Enables quick prototyping without database setup requirements
-- **Trade-off:** Data lost on server restart; not suitable for production
-- **Future Path:** Interface-based design allows drop-in database replacement (Drizzle ORM configured but not actively used)
-
-**Monorepo Structure:**
-- **Decision:** Single repository with `/client`, `/server`, and `/shared` directories
-- **Rationale:** Shared TypeScript types between frontend and backend reduce duplication
-- **Benefit:** Type safety across API boundaries without code generation
-
-**Component Library Choice:**
-- **Decision:** shadcn/ui over fully-packaged component libraries
-- **Rationale:** Copy-paste components provide full customization control
-- **Benefit:** No runtime dependency overhead; components can be modified directly
-
-**Build Strategy:**
-- **Client:** Vite bundles React app to `dist/public`
-- **Server:** esbuild bundles Express server to `dist/index.js`
-- **Deployment:** Single production server serves both API and static assets
-
-**Form Validation Approach:**
-- **Decision:** Zod schemas as single source of truth
-- **Rationale:** Same validation rules on client and server prevent inconsistencies
-- **Implementation:** `react-hook-form` integrates with Zod via `@hookform/resolvers`
-
-## External Dependencies
-
-### UI Component Libraries
-- **Radix UI**: Headless component primitives (accordion, dialog, dropdown, select, tooltip, etc.)
-- **Lucide React**: Icon library for consistent iconography
-- **class-variance-authority**: Type-safe variant API for component styles
-- **cmdk**: Command palette component
-- **embla-carousel-react**: Carousel/slider functionality
-- **vaul**: Drawer component
-- **input-otp**: OTP input component
-- **react-day-picker**: Date picker component
-- **recharts**: Charting library (configured but not actively used)
-
-### State & Form Management
-- **TanStack Query**: Server state synchronization and caching
-- **React Hook Form**: Form state management with validation
-- **Zod**: Schema validation library
-
-### Styling
-- **Tailwind CSS**: Utility-first CSS framework
-- **tailwind-merge**: Utility for merging Tailwind classes
-- **clsx**: Conditional class name builder
-
-### Backend Runtime
-- **Express**: Web server framework
-- **tsx**: TypeScript execution for development
-
-### Database (Configured but Unused)
-- **Drizzle ORM**: SQL query builder and migration tool
-- **@neondatabase/serverless**: Neon Postgres serverless driver
-- **connect-pg-simple**: PostgreSQL session store (for future session management)
-- **Note:** Database configuration exists in `drizzle.config.ts` but storage currently uses in-memory implementation
-
-### Build Tools
-- **Vite**: Frontend build tool and dev server
-- **esbuild**: Server bundler for production
-- **TypeScript**: Type system and compiler
-- **PostCSS**: CSS processing with Tailwind
-
-### Development Tools
-- **@replit/vite-plugin-runtime-error-modal**: Error overlay for Replit
-- **@replit/vite-plugin-cartographer**: Replit-specific development tool
-- **@replit/vite-plugin-dev-banner**: Development mode indicator
-
-### Utilities
-- **date-fns**: Date manipulation and formatting
-- **nanoid**: Unique ID generation
-- **@jridgewell/trace-mapping**: Source map utilities
+The application follows the fullstack_js development methodology:
+- Schema-first approach with shared TypeScript types
+- In-memory storage for rapid prototyping
+- Component-based architecture with Shadcn UI
+- Responsive design (mobile-first)
+- Professional blue/gray color palette
+- Accessibility-first with proper test IDs
