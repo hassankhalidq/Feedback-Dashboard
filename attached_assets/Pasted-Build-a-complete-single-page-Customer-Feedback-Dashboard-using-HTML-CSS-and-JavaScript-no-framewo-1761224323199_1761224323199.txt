@@ -1,0 +1,69 @@
+Build a complete single-page Customer Feedback Dashboard using HTML, CSS, and JavaScript (no frameworks). 
+
+💡 Context:
+You are the Product Manager for a small direct-to-consumer (D2C) brand that sells products online. 
+The dashboard helps the CX (Customer Experience) team capture customer feedback, calculate product averages, and highlight top- and low-performing products.
+
+📁 Project structure:
+- index.html
+- style.css
+- script.js
+
+🎯 Functional Requirements:
+1. Feedback Form (left side of page)
+   - Fields: Product Name (text), Rating (1–5 dropdown), Comment (textarea)
+   - Submit button validates inputs and saves to localStorage.
+2. Dashboard Summary (right side)
+   - Shows Product Name, Average Rating (1 decimal), Total Reviews
+   - Auto-updates as feedback is added.
+   - Highlights top 3 (green “Top Performer”) and bottom 3 (red “Needs Improvement”).
+3. Feedback List (below dashboard)
+   - Displays all feedback with product, rating, comment, and sentiment tag.
+
+🧠 Sentiment Tagging (rules-based):
+If the comment includes words like “love”, “great”, “amazing”, “perfect”, or “awesome” → Positive  
+If it includes words like “bad”, “hate”, “poor”, “terrible”, or “awful” → Negative  
+Otherwise → Neutral  
+Color-code these as:
+- Green for Positive
+- Yellow for Neutral
+- Red for Negative
+
+🎨 UI / Layout:
+- Split-pane layout (flexbox)
+- Clean white background with subtle shadows and rounded corners
+- Sans-serif font (Roboto or Inter)
+- Blue/gray theme for neutral elements
+- Responsive layout (stack vertically on mobile)
+
+⚙️ Logic Flow:
+- On submit → validate, create feedback object, assign sentiment, push to array, save to localStorage, re-render dashboard.
+- On page load → load saved feedback, calculate averages per product, show top/bottom performers.
+- Include buttons:
+  - “Seed Demo Data” (populate example feedback)
+  - “Clear All Data” (reset localStorage)
+
+📊 Example demo data:
+[
+  { product: "Face Cream", rating: 5, comment: "Amazing texture and results!", sentiment: "Positive" },
+  { product: "Hair Serum", rating: 3, comment: "Okay product, nothing special", sentiment: "Neutral" },
+  { product: "Body Lotion", rating: 2, comment: "Too greasy and thick", sentiment: "Negative" },
+  { product: "Vitamin C Serum", rating: 4, comment: "Good, but pricey", sentiment: "Neutral" },
+  { product: "Face Wash", rating: 5, comment: "Love it! Feels refreshing", sentiment: "Positive" }
+]
+
+🧩 Implementation order:
+1. Build static layout (HTML + CSS)
+2. Add JS to handle form, localStorage, and rendering
+3. Add sentiment tagging and highlight logic
+4. Add demo/reset buttons
+5. Ensure full responsiveness and clean visuals
+
+✅ Completion Criteria:
+- Data persists across reloads
+- Dashboard updates automatically
+- Sentiment tags appear correctly
+- Top and low performers are visually highlighted
+- Interface feels polished and human-friendly
+
+After generating all files, auto-run the app in the Replit browser preview.
