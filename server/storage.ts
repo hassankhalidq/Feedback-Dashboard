@@ -1,5 +1,5 @@
 import { db } from "./db";
-import { feedback, type Feedback, type InsertFeedback, type UpdateFeedback } from "@shared/schema";
+import { feedback, type Feedback, type InsertFeedback, type UpdateFeedback, PRODUCT_LIST } from "@shared/schema";
 import { desc, eq } from "drizzle-orm";
 
 export interface IStorage {
@@ -67,6 +67,7 @@ export class DbStorage implements IStorage {
         comment: "Amazing texture and results!",
         sentiment: "Positive" as const,
         timestamp: Date.now() - 86400000,
+        image: PRODUCT_LIST.find(p => p.name === "Face Cream")?.image,
       },
       {
         product: "Hair Serum",
@@ -74,6 +75,7 @@ export class DbStorage implements IStorage {
         comment: "Okay product, nothing special",
         sentiment: "Neutral" as const,
         timestamp: Date.now() - 172800000,
+        image: PRODUCT_LIST.find(p => p.name === "Hair Serum")?.image,
       },
       {
         product: "Body Lotion",
@@ -81,6 +83,7 @@ export class DbStorage implements IStorage {
         comment: "Too greasy and thick",
         sentiment: "Negative" as const,
         timestamp: Date.now() - 259200000,
+        image: PRODUCT_LIST.find(p => p.name === "Body Lotion")?.image,
       },
       {
         product: "Vitamin C Serum",
@@ -88,6 +91,7 @@ export class DbStorage implements IStorage {
         comment: "Good, but pricey",
         sentiment: "Neutral" as const,
         timestamp: Date.now() - 345600000,
+        image: PRODUCT_LIST.find(p => p.name === "Vitamin C Serum")?.image,
       },
       {
         product: "Face Wash",
@@ -95,6 +99,7 @@ export class DbStorage implements IStorage {
         comment: "Love it! Feels refreshing",
         sentiment: "Positive" as const,
         timestamp: Date.now() - 432000000,
+        image: PRODUCT_LIST.find(p => p.name === "Face Wash")?.image,
       },
     ];
 
