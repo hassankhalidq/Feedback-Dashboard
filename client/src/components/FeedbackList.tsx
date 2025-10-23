@@ -42,6 +42,21 @@ import { useToast } from "@/hooks/use-toast";
 import type { Feedback, UpdateFeedback } from "@shared/schema";
 import { z } from "zod";
 
+import faceCreamImg from "@assets/stock_images/face_cream_skincare__5741e257.jpg";
+import hairSerumImg from "@assets/stock_images/hair_serum_product_b_9466ebbb.jpg";
+import bodyLotionImg from "@assets/stock_images/body_lotion_product__155c5f56.jpg";
+import vitaminCImg from "@assets/stock_images/vitamin_c_serum_cosm_e8a2cd76.jpg";
+import faceWashImg from "@assets/stock_images/face_wash_cleanser_p_4d88b092.jpg";
+import placeholderImg from "@assets/stock_images/face_cream_skincare__5741e257.jpg";
+
+const productImages: Record<string, string> = {
+  "stock_images/face_cream_skincare__5741e257.jpg": faceCreamImg,
+  "stock_images/hair_serum_product_b_9466ebbb.jpg": hairSerumImg,
+  "stock_images/body_lotion_product__155c5f56.jpg": bodyLotionImg,
+  "stock_images/vitamin_c_serum_cosm_e8a2cd76.jpg": vitaminCImg,
+  "stock_images/face_wash_cleanser_p_4d88b092.jpg": faceWashImg,
+};
+
 interface FeedbackListProps {
   feedbacks: Feedback[];
 }
@@ -161,11 +176,21 @@ export function FeedbackList({ feedbacks }: FeedbackListProps) {
               data-testid={`item-feedback-${feedback.id}`}
             >
               <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 sm:items-start">
-                <div className="flex-shrink-0 min-w-[140px]">
-                  <p className="font-semibold text-foreground mb-1" data-testid="text-feedback-product">
-                    {feedback.product}
-                  </p>
-                  <RatingStars rating={feedback.rating} size="sm" />
+                <div className="flex-shrink-0 sm:min-w-[180px]">
+                  <div className="flex items-center gap-3 mb-1">
+                    <img
+                      src={feedback.image ? productImages[feedback.image] || placeholderImg : placeholderImg}
+                      alt={feedback.product}
+                      className="w-10 h-10 rounded-md object-cover shadow-sm"
+                      data-testid="img-feedback-product"
+                    />
+                    <p className="font-semibold text-foreground" data-testid="text-feedback-product">
+                      {feedback.product}
+                    </p>
+                  </div>
+                  <div className="ml-[52px]">
+                    <RatingStars rating={feedback.rating} size="sm" />
+                  </div>
                 </div>
 
                 <div className="flex-1 min-w-0">

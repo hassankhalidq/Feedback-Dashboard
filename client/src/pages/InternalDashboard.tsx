@@ -74,13 +74,14 @@ export default function InternalDashboard() {
   });
 
   const calculateProductSummaries = (): ProductSummary[] => {
-    const productMap = new Map<string, { totalRating: number; count: number }>();
+    const productMap = new Map<string, { totalRating: number; count: number; image?: string }>();
 
     feedbacks.forEach((feedback) => {
       const existing = productMap.get(feedback.product) || { totalRating: 0, count: 0 };
       productMap.set(feedback.product, {
         totalRating: existing.totalRating + feedback.rating,
         count: existing.count + 1,
+        image: feedback.image || existing.image,
       });
     });
 
@@ -89,6 +90,7 @@ export default function InternalDashboard() {
         product,
         averageRating: data.totalRating / data.count,
         totalReviews: data.count,
+        image: data.image,
       })
     );
 
