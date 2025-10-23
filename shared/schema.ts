@@ -38,9 +38,9 @@ export interface Product {
 }
 
 export const PRODUCT_LIST: Product[] = [
-  { name: "Face Cream", image: "/assets/face_cream.jpg" },
-  { name: "Hair Serum", image: "/assets/hair_serum.jpg" },
-  { name: "Body Lotion", image: "/assets/body_lotion.jpg" },
-  { name: "Vitamin C Serum", image: "/assets/vitamin_c.jpg" },
-  { name: "Face Wash", image: "/assets/face_wash.jpg" },
+  { name: "Face Cream", image: "stock_images/face_cream_skincare__5741e257.jpg" },
+  { name: "Hair Serum", image: "stock_images/hair_serum_product_b_9466ebbb.jpg" },
+  { name: "Body Lotion", image: "stock_images/body_lotion_product__155c5f56.jpg" },
+  { name: "Vitamin C Serum", image: "stock_images/vitamin_c_serum_cosm_e8a2cd76.jpg" },
+  { name: "Face Wash", image: "stock_images/face_wash_cleanser_p_4d88b092.jpg" },
 ];
