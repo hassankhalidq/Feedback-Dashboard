@@ -17,6 +17,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { ProductSummaryCard } from "@/components/ProductSummaryCard";
 import { FeedbackList } from "@/components/FeedbackList";
+import { BestSellingMonth } from "@/components/BestSellingMonth";
 import { BarChart3, Download, Trash2, Moon, Sun, ArrowLeft, FileDown, FileJson, Filter, ArrowUpDown } from "lucide-react";
 import { queryClient, apiRequest } from "@/lib/queryClient";
 import { format } from "date-fns";
@@ -372,6 +373,10 @@ export default function InternalDashboard() {
         </header>
 
         <div className="space-y-8">
+          {feedbacks.length > 0 && (
+            <BestSellingMonth feedbacks={feedbacks} />
+          )}
+
           <div>
             <h2 className="text-xl font-semibold text-foreground mb-4">Product Performance</h2>
             {productSummaries.length === 0 ? (
