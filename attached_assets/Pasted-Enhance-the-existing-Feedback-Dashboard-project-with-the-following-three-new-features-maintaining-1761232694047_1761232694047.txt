@@ -1,0 +1,79 @@
+Enhance the existing "Feedback Dashboard" project with the following three new features, maintaining the current UI, CRUD logic, and architecture (HTML, CSS, JavaScript, PostgreSQL + Drizzle ORM). Do not rebuild from scratch — only extend functionality.
+
+──────────────────────────────
+🧩 1. Product Dropdown with Images
+──────────────────────────────
+• Replace the Product Name text input in the feedback form with a dropdown selector.
+• The dropdown should show up to 5 predefined products, each with both:
+  - A small thumbnail image (≈40×40px)
+  - Product name text
+• Example dataset:
+  const productList = [
+    { name: "Face Cream", image: "assets/face_cream.jpg" },
+    { name: "Hair Serum", image: "assets/hair_serum.jpg" },
+    { name: "Body Lotion", image: "assets/body_lotion.jpg" },
+    { name: "Vitamin C Serum", image: "assets/vitamin_c.jpg" },
+    { name: "Face Wash", image: "assets/face_wash.jpg" }
+  ];
+• When the user selects a product, store both name and image in the feedback record:
+  { product: "Face Cream", image: "assets/face_cream.jpg", rating: 5, comment: "...", sentiment: "Positive", timestamp: "..." }
+• The dropdown must be keyboard accessible with visible focus states.
+
+──────────────────────────────
+🖼️ 2. Product Image in Dashboard & Analytics
+──────────────────────────────
+• Show the selected product’s image in the performance and analytics sections:
+  - On the main dashboard: add a thumbnail beside each product’s name and average rating.
+  - In the product drill-down view (/dashboard/product/:productName): display a larger product image (≈150–200px) above the analytics stats.
+• Use rounded corners and light shadows for a polished look.
+• If no image is found, use a placeholder image under /assets/placeholder.png.
+
+──────────────────────────────
+🏆 3. “Best Selling Item of the Month” Statistic
+──────────────────────────────
+• Add a new card or stat panel on the main dashboard titled:
+  “🏆 Best Selling Item – [Current Month]”
+• This section should:
+  - Calculate which product has the highest number of feedback entries in the current month.
+  - Display its name and image.
+  - If no data exists for this month, show “No data yet”.
+• When the user clicks this panel, it should expand to reveal a collapsible list of previous months’ top items:
+  - For each past month, show month name + product name.
+  - Label “Winner” for confirmed months and “Contender” for the previous month (if current month is still in progress).
+  - Example UI:
+    🏆 Best Selling Item – October 2025
+    Face Cream [image thumbnail]
+    ▼ View Previous Months
+    • September 2025 – Hair Serum (Winner)
+    • August 2025 – Body Lotion (Winner)
+    • July 2025 – Vitamin C Serum (Contender)
+• Add gold 🥇 and silver 🥈 icons beside winners/contenders.
+• Implement functions:
+  getBestSellingItem(currentMonth)
+  renderMonthlyWinnersList()
+• Derive month data using JS Date() and existing timestamps.
+
+──────────────────────────────
+💡 Implementation Notes
+──────────────────────────────
+• Keep all new components responsive and accessible.
+• Follow the same visual styling and layout grid as the rest of the dashboard.
+• Store images inside /assets/ and use relative paths.
+• Use minimal dependencies — prefer vanilla JS and Drizzle ORM for data.
+• Re-use the existing toast notification and modal systems where needed.
+• Ensure backward compatibility with all current features (CRUD, sorting, filtering, analytics).
+
+──────────────────────────────
+✅ Completion Criteria
+──────────────────────────────
+1. Dropdown replaces text input with name + image display.
+2. Feedback entries store image reference correctly.
+3. Product images appear on dashboard and analytics pages.
+4. “Best Selling Item” section dynamically calculates monthly top performer.
+5. Clicking the stat expands to show historical winners and contenders.
+6. All new components are responsive, styled consistently, and keyboard accessible.
+
+──────────────────────────────
+Final instruction to Replit:
+──────────────────────────────
+Integrate these enhancements directly into the existing project files (index.html, style.css, script.js, and relevant database logic). Maintain the same architecture and UI theme while ensuring clean modular JavaScript and visually balanced layout. After implementing, auto-run the app so it can be tested immediately in the browser.
